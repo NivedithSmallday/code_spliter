@@ -1,0 +1,6 @@
+authtoken: 2sIqVRmHbdnT4LN4HxtgYG3iPop_7TEQdATJPZJx6usi34k6N
+version: "2"
+tunnels:
+  pr-splitter:
+    proto: http
+    addr: 8000
