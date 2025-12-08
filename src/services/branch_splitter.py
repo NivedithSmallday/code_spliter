@@ -96,7 +96,8 @@ class BranchSplitter:
             
             # Process each group
             for i, grp in enumerate(groups, start=1):
-                branch_name = f"split/{pr_number}/group-{i}"
+                slug = self._infer_group_slug(grp, i)
+                branch_name = f"split/{pr_number}/{slug}"
                 commit_msg = f"Split from PR #{pr_number}: Group {i} - {len(grp)} files"
                 
                 logger.info(f"Creating branch {branch_name} with {len(grp)} files")
@@ -134,7 +135,7 @@ class BranchSplitter:
                     logger.info(f"Created PR: {pr.get('html_url')}")
                     
                 except Exception as e:
-                    logger.error(f"Error processing group {i}: {e}")
+                    logger.error(f"Error processing group {i} ({branch_name}): {e}")
                     # Continue processing remaining groups instead of failing the whole split
                     continue
             
@@ -192,6 +193,26 @@ class BranchSplitter:
         
         return body
     
+    def _infer_group_slug(self, files: List[str], index: int) -> str:
+        """Generate a descriptive slug for the group to use in branch names."""
+        if not files:
+            return f"group-{index}"
+
+        from pathlib import Path
+
+        parents = {Path(f).parts[0] if Path(f).parts else f for f in files}
+        if len(files) == 1:
+            base = Path(files[0]).stem or Path(files[0]).name
+        elif len(parents) == 1:
+            base = parents.pop()
+        else:
+            base = Path(files[0]).parts[0] if Path(files[0]).parts else "group"
+
+        slug = "".join(c if c.isalnum() or c in "-_" else "-" for c in base.lower()).strip("-_")
+        if not slug:
+            slug = f"group-{index}"
+        return f"{slug[:24]}-{index}"
+
     def _generate_summary_comment(
         self,
         pr_title: str,
