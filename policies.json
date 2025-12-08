@@ -1,0 +1,17 @@
+{
+  "complexity_threshold": 10,
+  "max_methods_per_class": 7,
+  "max_function_length": 50,
+  "required_docstrings": true,
+  "solid_principles": {
+    "srp": true,
+    "ocp": true,
+    "lsp": true,
+    "isp": true,
+    "dip": true
+  },
+  "style_checks": {
+    "max_line_length": 88,
+    "naming_convention": "snake_case"
+  }
+}
